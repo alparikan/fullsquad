@@ -13,10 +13,13 @@ import java.time.LocalDateTime;
  * maxPlayers (including the organizer) is reached.
  */
 public record BookingRequest(
-        @NotNull Long pitchId,
-        @NotNull @Future LocalDateTime startTime,
-        @NotNull @Future LocalDateTime endTime,
+        @NotNull(message = "Please choose a pitch") Long pitchId,
+        @NotNull(message = "Start time is required")
+        @Future(message = "Start time must be in the future") LocalDateTime startTime,
+        @NotNull(message = "End time is required")
+        @Future(message = "End time must be in the future") LocalDateTime endTime,
         boolean openMatch,
-        @Min(2) @Max(22) Integer maxPlayers,
-        @Size(max = 255) String note) {
+        @Min(value = 2, message = "Max. players must be at least 2")
+        @Max(value = 22, message = "Max. players can be at most 22") Integer maxPlayers,
+        @Size(max = 255, message = "The note can be at most 255 characters") String note) {
 }

@@ -1,6 +1,8 @@
 package com.fullsquad.controller;
 
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -83,5 +85,13 @@ class ApiIntegrationTest {
     void sortingByUnknownFieldIsBadRequest() throws Exception {
         mvc.perform(get("/api/admin/bookings/page?sort=nonsense").with(httpBasic("admin@fullsquad.hu", "password")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void pitchScheduleShowsBookedSlots() throws Exception {
+        // DemoDataLoader books pitch 1 the day after tomorrow at 18:00
+        mvc.perform(get("/api/pitches/1/booked-slots?date=" + LocalDate.now().plusDays(2)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
     }
 }

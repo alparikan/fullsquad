@@ -21,21 +21,11 @@
       @for (f of features; track f.id) { <option [value]="f.name">{{ f.name }}</option> }
     </select>
   </label>
-  <label>Date <input type="date" formControlName="date" [min]="today()" /></label>
-  <label>Start <input type="time" formControlName="time" step="1800" /></label>
-  <label>Duration
-    <select formControlName="duration">
-      <option [ngValue]="60">1 hour</option>
-      <option [ngValue]="90">1.5 hours</option>
-      <option [ngValue]="120">2 hours</option>
-    </select>
-  </label>
-  <button type="submit">Search</button>
+  <button type="submit">Filter</button>
 </form>
-<p class="muted small">Choose a date to see only pitches that are free in that time slot.</p>
 
 @if (error) { <p class="error">{{ error }}</p> }
-@if (success) { <p class="success">{{ success }}</p> }
+@if (success) { <p class="success">{{ success }} See it under <a href="/my-games">My games</a>.</p> }
 
 <div class="grid">
   @for (p of pitches; track p.id) {
@@ -54,16 +44,39 @@
       <button (click)="select(p)">{{ selected?.id === p.id ? 'Close' : 'Book this pitch' }}</button>
 
       @if (selected?.id === p.id) {
-        <form class="booking-form" [formGroup]="bookingForm" (ngSubmit)="book(p)">
-          <label class="inline"><input type="checkbox" formControlName="openMatch" /> Open match (others can join)</label>
-          @if (bookingForm.value.openMatch) {
-            <label>Max. players (incl. you, max. {{ p.maxPlayers }})
-              <input type="number" formControlName="maxPlayers" />
+        <div class="booking-form">
+          <div class="row">
+            <label>Date <input type="date" [value]="date" [min]="today()" (change)="setDate($any($event.target).value)" /></label>
+            <label>Duration
+              <select [value]="duration" (change)="setDuration($any($event.target).value)">
+                <option value="60">1 hour</option>
+                <option value="120">2 hours</option>
+              </select>
             </label>
+          </div>
+
+          <p class="small muted">Free start times on this day:</p>
+          <div class="slots">
+            @for (t of freeTimes(); track t) {
+              <button type="button" class="slot" [class.chosen]="t === selectedTime" (click)="selectedTime = t">{{ t }}</button>
+            } @empty {
+              <p class="small muted">No free time on this day – please choose another date.</p>
+            }
+          </div>
+
+          @if (selectedTime) {
+            <form [formGroup]="bookingForm" (ngSubmit)="book(p)">
+              <label class="inline"><input type="checkbox" formControlName="openMatch" /> Open match (others can join)</label>
+              @if (bookingForm.value.openMatch) {
+                <label>Max. players (incl. you, max. {{ p.maxPlayers }})
+                  <input type="number" formControlName="maxPlayers" />
+                </label>
+              }
+              <label>Note <input formControlName="note" placeholder="e.g. 3 players missing, all levels" /></label>
+              <button type="submit" [disabled]="bookingForm.invalid">Confirm booking ({{ selectedTime }}, {{ duration / 60 }} h)</button>
+            </form>
           }
-          <label>Note <input formControlName="note" placeholder="e.g. 3 players missing, all levels" /></label>
-          <button type="submit" [disabled]="bookingForm.invalid">Confirm booking</button>
-        </form>
+        </div>
       }
     </div>
   } @empty {

@@ -21,6 +21,9 @@ spring:
     web:
       pageable:
         max-page-size: 100      # upper limit for the "size" parameter of paged endpoints
+  web:
+    locale: en                  # validation messages are always in English,
+    locale-resolver: fixed      # independent of the browser's language
   servlet:
     multipart:
       max-file-size: 2MB

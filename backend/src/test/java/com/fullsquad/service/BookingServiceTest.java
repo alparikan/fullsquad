@@ -96,6 +96,13 @@ class BookingServiceTest {
     }
 
     @Test
+    void rejectsBookingNotOnTheFullHour() {
+        LocalDateTime start = NOW.plusDays(1).withHour(18).withMinute(30);
+        assertThatThrownBy(() -> service.create("test@fullsquad.hu", request(start, start.plusHours(1), false, null)))
+                .isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
     void rejectsTooManyPlayersForPitchFormat() {
         LocalDateTime start = NOW.plusDays(1).withHour(12);
         assertThatThrownBy(() -> service.create("test@fullsquad.hu", request(start, start.plusHours(1), true, 20)))

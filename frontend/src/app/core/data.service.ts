@@ -2,14 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from './api';
-import { Booking, BookingRequest, Facility, Feature, Pitch, PitchFormat } from './models';
+import { Booking, BookingRequest, Facility, Feature, Pitch, PitchFormat, TimeSlot } from './models';
 
 export interface PitchFilter {
   facilityId?: number | null;
   format?: PitchFormat | null;
   feature?: string | null;
-  from?: string | null;
-  to?: string | null;
 }
 
 /** Pitches, bookings and matches: wraps the player-facing REST endpoints. */
@@ -33,6 +31,11 @@ export class DataService {
       }
     });
     return this.http.get<Pitch[]>(`${API_URL}/pitches`, { params });
+  }
+
+  /** Already booked time slots of a pitch on a day (date = "2026-12-10"). */
+  bookedSlots(pitchId: number, date: string): Observable<TimeSlot[]> {
+    return this.http.get<TimeSlot[]>(`${API_URL}/pitches/${pitchId}/booked-slots`, { params: { date } });
   }
 
   photoUrl(pitchId: number): string {

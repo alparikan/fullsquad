@@ -3,6 +3,7 @@ package com.fullsquad.controller;
 import com.fullsquad.dto.FacilityResponse;
 import com.fullsquad.dto.FeatureResponse;
 import com.fullsquad.dto.PitchResponse;
+import com.fullsquad.dto.TimeSlot;
 import com.fullsquad.entity.PitchFormat;
 import com.fullsquad.service.PhotoService;
 import com.fullsquad.service.PitchService;
@@ -11,6 +12,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -45,6 +47,13 @@ public class PitchController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
         return pitchService.search(facilityId, format, feature, from, to);
+    }
+
+    /** Daily schedule of a pitch: already booked time slots, e.g. /api/pitches/1/booked-slots?date=2026-12-10 */
+    @GetMapping("/pitches/{id}/booked-slots")
+    public List<TimeSlot> bookedSlots(@PathVariable Long id,
+                                      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return pitchService.bookedSlots(id, date);
     }
 
     /** Non-JSON endpoint: returns the raw image bytes (image/jpeg or image/png). */

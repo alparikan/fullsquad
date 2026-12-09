@@ -119,7 +119,7 @@ See [`docs/database-er-diagram.png`](docs/database-er-diagram.png) and the UML c
 ### Business rules
 
 **Booking a pitch** (`BookingService.create`)
-- the pitch must be active; the booking must start in the future, last 1–2 hours and be within the facility's opening hours
+- the pitch must be active; the booking must start in the future, on the full hour, last 1 or 2 full hours and be within the facility's opening hours
 - **no double booking**: `existing.start < new.end AND existing.end > new.start` (JPQL query in `BookingRepository`)
 - the organizer may not have another match at the same time
 - open match: max. players between 2 and the limit of the pitch format (5-a-side → 10, 6-a-side → 12, 7-a-side → 14)
@@ -152,6 +152,7 @@ Full, interactive documentation: **Swagger UI** – http://localhost:8080/swagge
 | GET | `/api/auth/me` | user | JSON |
 | GET | `/api/facilities`, `/api/features` | public | JSON |
 | GET | `/api/pitches?facilityId&format&feature&from&to` | public | JSON |
+| GET | `/api/pitches/{id}/booked-slots?date=2026-12-10` | public | JSON (daily schedule of a pitch) |
 | GET | `/api/pitches/{id}/photo` | public | **image/jpeg, image/png** |
 | POST | `/api/bookings` | user | JSON |
 | GET | `/api/bookings/me` | user | JSON |
@@ -184,9 +185,9 @@ Errors are returned as JSON: `400` validation / rule broken, `401` not logged in
 
 `backend/src/test/java` – run with `mvn test`:
 
-- `BookingServiceTest` (JUnit 5 + Mockito): successful booking and price, double booking rejected, outside opening hours, too long booking, too many players for the pitch format
+- `BookingServiceTest` (JUnit 5 + Mockito): successful booking and price, double booking rejected, outside opening hours, too long booking, not on the full hour, too many players for the pitch format
 - `MatchServiceTest` (JUnit 5 + Mockito): join and fixed price per person, full match, joining twice, time clash, private booking
-- `ApiIntegrationTest` (`@SpringBootTest` + MockMvc, H2): public and protected endpoints, role check (403), registration, CSV export, open matches, pagination and sorting
+- `ApiIntegrationTest` (`@SpringBootTest` + MockMvc, H2): public and protected endpoints, role check (403), registration, CSV export, open matches, pagination and sorting, pitch schedule
 
 ---
 

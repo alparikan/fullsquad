@@ -96,6 +96,10 @@ public class BookingService {
         if (minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
             throw new BadRequestException("A booking must last between 1 and 2 hours");
         }
+        // Pitches are rented by the hour (like real football pitches): 18:00-19:00, 19:00-21:00 ...
+        if (start.getMinute() != 0 || start.getSecond() != 0 || minutes % 60 != 0) {
+            throw new BadRequestException("Bookings start on the full hour and last 1 or 2 full hours");
+        }
         if (!start.toLocalDate().equals(end.toLocalDate())
                 || start.toLocalTime().isBefore(facility.getOpensAt())
                 || end.toLocalTime().isAfter(facility.getClosesAt())) {

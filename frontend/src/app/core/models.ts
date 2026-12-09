@@ -56,6 +56,11 @@ export interface Booking {
   status: 'CONFIRMED' | 'CANCELLED';
 }
 
+export interface TimeSlot {
+  startTime: string;
+  endTime: string;
+}
+
 export interface BookingRequest {
   pitchId: number;
   startTime: string;

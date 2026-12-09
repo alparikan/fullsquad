@@ -36,6 +36,18 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                                           @Param("start") LocalDateTime start,
                                           @Param("end") LocalDateTime end);
 
+    /** Confirmed bookings of a pitch that overlap [from, to) – used for the daily schedule. */
+    @Query("""
+            SELECT b FROM Booking b
+            WHERE b.pitch.id = :pitchId
+              AND b.status = com.fullsquad.entity.BookingStatus.CONFIRMED
+              AND b.startTime < :to AND b.endTime > :from
+            ORDER BY b.startTime
+            """)
+    List<Booking> findConfirmedForPitchBetween(@Param("pitchId") Long pitchId,
+                                               @Param("from") LocalDateTime from,
+                                               @Param("to") LocalDateTime to);
+
     /** Open matches that start in the future and are not cancelled. */
     @Query("""
             SELECT b FROM Booking b

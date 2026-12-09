@@ -3,8 +3,10 @@ package com.fullsquad.service;
 import com.fullsquad.dto.FacilityResponse;
 import com.fullsquad.dto.FeatureResponse;
 import com.fullsquad.dto.PitchResponse;
+import com.fullsquad.dto.TimeSlot;
 import com.fullsquad.entity.PitchFormat;
 import com.fullsquad.exception.BadRequestException;
+import com.fullsquad.exception.NotFoundException;
 import com.fullsquad.repository.BookingRepository;
 import com.fullsquad.repository.FacilityRepository;
 import com.fullsquad.repository.FeatureRepository;
@@ -12,6 +14,7 @@ import com.fullsquad.repository.PitchRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -48,6 +51,18 @@ public class PitchService {
                 .filter(p -> from == null || to == null
                         || !bookingRepository.existsOverlapping(p.getId(), from, to))
                 .map(PitchResponse::from)
+                .toList();
+    }
+
+    /** Daily schedule: the time slots in which the pitch is already booked on the given day. */
+    @Transactional(readOnly = true)
+    public List<TimeSlot> bookedSlots(Long pitchId, LocalDate date) {
+        if (!pitchRepository.existsById(pitchId)) {
+            throw new NotFoundException("Pitch not found");
+        }
+        return bookingRepository.findConfirmedForPitchBetween(pitchId, date.atStartOfDay(), date.plusDays(1).atStartOfDay())
+                .stream()
+                .map(b -> new TimeSlot(b.getStartTime(), b.getEndTime()))
                 .toList();
     }
 
