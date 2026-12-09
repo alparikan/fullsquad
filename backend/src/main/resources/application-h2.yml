@@ -1,0 +1,10 @@
+# In-memory H2 database (no installation needed, data is lost on restart).
+# Used by the tests. Start the app with it: active profile "h2"
+#   IntelliJ: Run configuration -> Active profiles: h2
+#   Maven:    mvn spring-boot:run -Dspring-boot.run.profiles=h2
+spring:
+  datasource:
+    url: jdbc:h2:mem:fullsquad;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""

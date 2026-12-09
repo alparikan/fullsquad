@@ -1,0 +1,9 @@
+# backend
+backend/target/
+backend/uploads/
+*.iml
+.idea/
+# frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/

@@ -1,0 +1,90 @@
+<h1>Admin – Facilities, pitches &amp; features</h1>
+@if (error) { <p class="error">{{ error }}</p> }
+@if (message) { <p class="success">{{ message }}</p> }
+
+<h2>Pitches</h2>
+<table class="card">
+  <thead><tr><th>Photo</th><th>Facility</th><th>Pitch</th><th>Format</th><th>Price / hour</th><th>Features</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    @for (p of pitches; track p.id) {
+      <tr [class.cancelled]="!p.active">
+        <td>@if (p.hasPhoto) { <img class="thumb" [src]="photoUrl(p)" alt="" /> } @else { <span class="muted">–</span> }</td>
+        <td>{{ p.facilityName }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.format }}</td>
+        <td>{{ p.pricePerHour | currency: 'HUF' : 'symbol' : '1.0-0' }}</td>
+        <td>{{ p.features.join(', ') }}</td>
+        <td>{{ p.active ? 'Active' : 'Inactive' }}</td>
+        <td class="actions">
+          <label class="file-button">Upload photo
+            <input type="file" accept="image/jpeg,image/png" (change)="uploadPhoto(p, $event)" hidden />
+          </label>
+          <button class="secondary" (click)="toggleActive(p)">{{ p.active ? 'Deactivate' : 'Activate' }}</button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="columns">
+  <form class="card" [formGroup]="pitchForm" (ngSubmit)="createPitch()">
+    <h3>New pitch</h3>
+    <label>Facility
+      <select formControlName="facilityId">
+        <option [ngValue]="0" disabled>Choose…</option>
+        @for (f of facilities; track f.id) { <option [ngValue]="f.id">{{ f.name }}</option> }
+      </select>
+    </label>
+    <label>Name <input formControlName="name" /></label>
+    <label>Format
+      <select formControlName="format">
+        <option value="FIVE">5-a-side</option>
+        <option value="SIX">6-a-side</option>
+        <option value="SEVEN">7-a-side</option>
+      </select>
+    </label>
+    <label>Price per hour (HUF) <input type="number" formControlName="pricePerHour" /></label>
+    <fieldset>
+      <legend>Features</legend>
+      @for (f of features; track f.id) {
+        <label class="inline">
+          <input type="checkbox" [checked]="selectedFeatureIds.has(f.id)" (change)="toggleFeature(f.id, $any($event.target).checked)" />
+          {{ f.name }}
+        </label>
+      }
+    </fieldset>
+    <button type="submit" [disabled]="pitchForm.invalid">Create pitch</button>
+  </form>
+
+  <div>
+    <form class="card" [formGroup]="facilityForm" (ngSubmit)="createFacility()">
+      <h3>Facilities</h3>
+      <ul class="plain">
+        @for (f of facilities; track f.id) {
+          <li>{{ f.name }} <span class="muted small">({{ f.opensAt.slice(0, 5) }}–{{ f.closesAt.slice(0, 5) }})</span>
+            <button type="button" class="link" (click)="deleteFacility(f)">delete</button></li>
+        }
+      </ul>
+      <label>Name <input formControlName="name" /></label>
+      <label>Address <input formControlName="address" /></label>
+      <div class="row">
+        <label>Opens <input type="time" formControlName="opensAt" /></label>
+        <label>Closes <input type="time" formControlName="closesAt" /></label>
+      </div>
+      <button type="submit" [disabled]="facilityForm.invalid">Add facility</button>
+    </form>
+
+    <form class="card" [formGroup]="featureForm" (ngSubmit)="createFeature()">
+      <h3>Features</h3>
+      <ul class="plain">
+        @for (f of features; track f.id) {
+          <li>{{ f.name }} <button type="button" class="link" (click)="deleteFeature(f)">delete</button></li>
+        }
+      </ul>
+      <div class="row">
+        <input formControlName="name" placeholder="e.g. Changing rooms" />
+        <button type="submit" [disabled]="featureForm.invalid">Add</button>
+      </div>
+    </form>
+  </div>
+</div>

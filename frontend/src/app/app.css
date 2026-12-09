@@ -1,0 +1,15 @@
+header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 32px;
+  background: #1f6b43;
+  color: white;
+  flex-wrap: wrap;
+}
+header a { color: #e6f4ea; text-decoration: none; }
+header a:hover, header a.active { color: white; text-decoration: underline; }
+.brand { font-size: 1.3rem; font-weight: 700; color: white; }
+nav { display: flex; gap: 18px; flex: 1; flex-wrap: wrap; }
+.user { display: flex; gap: 12px; align-items: center; }
+main { max-width: 1150px; margin: 0 auto; padding: 24px 32px 60px; }

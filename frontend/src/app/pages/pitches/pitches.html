@@ -1,0 +1,72 @@
+<h1>Find a pitch</h1>
+
+<form class="card filters" [formGroup]="filter" (ngSubmit)="search()">
+  <label>Facility
+    <select formControlName="facilityId">
+      <option [ngValue]="null">All</option>
+      @for (f of facilities; track f.id) { <option [ngValue]="f.id">{{ f.name }}</option> }
+    </select>
+  </label>
+  <label>Format
+    <select formControlName="format">
+      <option [ngValue]="null">All</option>
+      <option value="FIVE">5-a-side</option>
+      <option value="SIX">6-a-side</option>
+      <option value="SEVEN">7-a-side</option>
+    </select>
+  </label>
+  <label>Feature
+    <select formControlName="feature">
+      <option value="">Any</option>
+      @for (f of features; track f.id) { <option [value]="f.name">{{ f.name }}</option> }
+    </select>
+  </label>
+  <label>Date <input type="date" formControlName="date" [min]="today()" /></label>
+  <label>Start <input type="time" formControlName="time" step="1800" /></label>
+  <label>Duration
+    <select formControlName="duration">
+      <option [ngValue]="60">1 hour</option>
+      <option [ngValue]="90">1.5 hours</option>
+      <option [ngValue]="120">2 hours</option>
+    </select>
+  </label>
+  <button type="submit">Search</button>
+</form>
+<p class="muted small">Choose a date to see only pitches that are free in that time slot.</p>
+
+@if (error) { <p class="error">{{ error }}</p> }
+@if (success) { <p class="success">{{ success }}</p> }
+
+<div class="grid">
+  @for (p of pitches; track p.id) {
+    <div class="card pitch">
+      @if (p.hasPhoto) {
+        <img [src]="photoUrl(p)" alt="{{ p.name }}" />
+      } @else {
+        <div class="photo-placeholder">⚽</div>
+      }
+      <h3>{{ p.facilityName }} – {{ p.name }}</h3>
+      <p class="muted">{{ p.address }}</p>
+      <p><span class="tag">{{ formatLabel(p.format) }}</span>
+        @for (f of p.features; track f) { <span class="tag light">{{ f }}</span> }
+      </p>
+      <p><strong>{{ p.pricePerHour | currency: 'HUF' : 'symbol' : '1.0-0' }}</strong> / hour</p>
+      <button (click)="select(p)">{{ selected?.id === p.id ? 'Close' : 'Book this pitch' }}</button>
+
+      @if (selected?.id === p.id) {
+        <form class="booking-form" [formGroup]="bookingForm" (ngSubmit)="book(p)">
+          <label class="inline"><input type="checkbox" formControlName="openMatch" /> Open match (others can join)</label>
+          @if (bookingForm.value.openMatch) {
+            <label>Max. players (incl. you, max. {{ p.maxPlayers }})
+              <input type="number" formControlName="maxPlayers" />
+            </label>
+          }
+          <label>Note <input formControlName="note" placeholder="e.g. 3 players missing, all levels" /></label>
+          <button type="submit" [disabled]="bookingForm.invalid">Confirm booking</button>
+        </form>
+      }
+    </div>
+  } @empty {
+    <p class="muted">No pitches found.</p>
+  }
+</div>

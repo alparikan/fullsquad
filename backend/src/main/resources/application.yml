@@ -1,0 +1,39 @@
+# Default: PostgreSQL (same settings as in the lab, see compose.yml in the project root).
+# Without PostgreSQL you can start the app with the "h2" profile (in-memory database).
+spring:
+  application:
+    name: fullsquad
+  datasource:
+    url: jdbc:postgresql://localhost:55000/postgres
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none            # tables are created by Flyway migrations (db/migration)
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true               # creates the tables (V1) and inserts the initial data (V2)
+  data:
+    web:
+      pageable:
+        max-page-size: 100      # upper limit for the "size" parameter of paged endpoints
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+
+fullsquad:
+  upload-dir: uploads           # pitch photos are stored here
+  cors-origin: http://localhost:4200
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.fullsquad: DEBUG

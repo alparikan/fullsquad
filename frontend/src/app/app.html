@@ -1,0 +1,26 @@
+<header>
+  <a class="brand" routerLink="/">⚽ FullSquad</a>
+  <nav>
+    <a routerLink="/pitches" routerLinkActive="active">Pitches</a>
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/matches" routerLinkActive="active">Open matches</a>
+      <a routerLink="/my-games" routerLinkActive="active">My games</a>
+    }
+    @if (auth.isAdmin()) {
+      <a routerLink="/admin/pitches" routerLinkActive="active">Admin: pitches</a>
+      <a routerLink="/admin/bookings" routerLinkActive="active">Admin: bookings</a>
+    }
+  </nav>
+  <div class="user">
+    @if (auth.user(); as user) {
+      <span>{{ user.fullName }}</span>
+      <button class="secondary" (click)="logout()">Log out</button>
+    } @else {
+      <a routerLink="/login">Log in</a>
+      <a routerLink="/register">Register</a>
+    }
+  </div>
+</header>
+<main>
+  <router-outlet />
+</main>
