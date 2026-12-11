@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -27,9 +28,9 @@ public class ExportService {
     /** text/csv: one line per booking in the given period. */
     @Transactional(readOnly = true)
     public String bookingsCsv(LocalDate from, LocalDate to) {
-        List<Booking> bookings = bookingRepository.findForAdmin(null,
-                from == null ? null : from.atStartOfDay(),
-                to == null ? null : to.plusDays(1).atStartOfDay());
+        List<Booking> bookings = bookingRepository.findStartingBetween(
+                from == null ? LocalDateTime.of(2000, 1, 1, 0, 0) : from.atStartOfDay(),
+                to == null ? LocalDateTime.of(2100, 1, 1, 0, 0) : to.plusDays(1).atStartOfDay());
 
         StringBuilder csv = new StringBuilder("id,facility,pitch,organizer,start,end,players,total_price,status\n");
         for (Booking b : bookings) {

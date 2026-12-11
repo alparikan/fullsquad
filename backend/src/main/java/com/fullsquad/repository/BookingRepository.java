@@ -60,15 +60,15 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findByOrganizerIdOrderByStartTimeDesc(Long organizerId);
 
-    /** Admin list / CSV export; every filter is optional. */
+    /**
+     * Admin list / CSV export: bookings that start in [from, to).
+     * No null parameters here: PostgreSQL cannot tell the type of a null in "IS NULL" checks.
+     */
     @Query("""
             SELECT b FROM Booking b
-            WHERE (:pitchId IS NULL OR b.pitch.id = :pitchId)
-              AND (:from IS NULL OR b.startTime >= :from)
-              AND (:to IS NULL OR b.startTime < :to)
+            WHERE b.startTime >= :from AND b.startTime < :to
             ORDER BY b.startTime
             """)
-    List<Booking> findForAdmin(@Param("pitchId") Long pitchId,
-                               @Param("from") LocalDateTime from,
-                               @Param("to") LocalDateTime to);
+    List<Booking> findStartingBetween(@Param("from") LocalDateTime from,
+                                      @Param("to") LocalDateTime to);
 }

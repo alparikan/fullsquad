@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 
@@ -141,9 +142,12 @@ public class AdminService {
 
     @Transactional(readOnly = true)
     public List<BookingResponse> bookings(Long pitchId, LocalDate from, LocalDate to) {
-        return bookingRepository.findForAdmin(pitchId,
-                        from == null ? null : from.atStartOfDay(),
-                        to == null ? null : to.plusDays(1).atStartOfDay())
-                .stream().map(mapper::toResponse).toList();
+        // a missing date means "no limit": a very early / very late date is used instead of null
+        LocalDateTime start = from == null ? LocalDateTime.of(2000, 1, 1, 0, 0) : from.atStartOfDay();
+        LocalDateTime end = to == null ? LocalDateTime.of(2100, 1, 1, 0, 0) : to.plusDays(1).atStartOfDay();
+        return bookingRepository.findStartingBetween(start, end).stream()
+                .filter(b -> pitchId == null || b.getPitch().getId().equals(pitchId))
+                .map(mapper::toResponse)
+                .toList();
     }
 }
